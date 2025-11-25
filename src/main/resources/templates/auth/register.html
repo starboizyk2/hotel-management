@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng Ký - LuxStay</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 2rem 0;
+        }
+
+        .register-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+            max-width: 1000px;
+            width: 100%;
+        }
+
+        .register-left {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 3rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .register-left h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+
+        .register-left p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .register-right {
+            padding: 3rem;
+        }
+
+        .register-form {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .form-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-subtitle {
+            color: #666;
+            margin-bottom: 2rem;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-control {
+            padding: 0.75rem 1rem;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            transition: all 0.3s;
+        }
+
+        .form-control:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+
+        .btn-register {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            padding: 0.75rem 2rem;
+            border-radius: 10px;
+            font-weight: 600;
+            color: white;
+            width: 100%;
+            transition: all 0.3s;
+        }
+
+        .btn-register:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .login-link {
+            text-align: center;
+            margin-top: 1.5rem;
+        }
+
+        .login-link a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .login-link a:hover {
+            text-decoration: underline;
+        }
+
+        .back-home {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            z-index: 1000;
+        }
+
+        .back-home:hover {
+            color: #f0f0f0;
+        }
+
+        .password-strength {
+            font-size: 0.85rem;
+            margin-top: 0.25rem;
+        }
+
+        .password-weak { color: #dc3545; }
+        .password-medium { color: #ffc107; }
+        .password-strong { color: #28a745; }
+    </style>
+</head>
+<body>
+    <a href="/" class="back-home">
+        <i class="bi bi-arrow-left"></i> Về trang chủ
+    </a>
+
+    <div class="register-container">
+        <div class="row g-0">
+            <div class="col-md-5 register-left">
+                <div>
+                    <i class="bi bi-person-plus" style="font-size: 4rem; margin-bottom: 1rem;"></i>
+                    <h2>Tham Gia LuxStay</h2>
+                    <p>Tạo tài khoản để tận hưởng những ưu đãi đặc biệt và dịch vụ tốt nhất</p>
+                </div>
+            </div>
+            <div class="col-md-7 register-right">
+                <div class="register-form">
+                    <h2 class="form-title">Đăng Ký</h2>
+                    <p class="form-subtitle">Tạo tài khoản mới để bắt đầu</p>
+
+                    <!-- Hiển thị thông báo -->
+                    <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+                        <i class="bi bi-check-circle-fill"></i> <span th:text="${success}"></span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+
+                    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <i class="bi bi-exclamation-triangle-fill"></i> <span th:text="${error}"></span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+
+                    <form th:action="@{/auth/register}" method="post" id="registerForm">
+                        <div class="mb-3">
+                            <label class="form-label">
+                                <i class="bi bi-person"></i> Họ và Tên <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" name="fullName" class="form-control" 
+                                   placeholder="Nhập họ và tên" required
+                                   th:value="${fullName != null ? fullName : ''}">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">
+                                <i class="bi bi-envelope"></i> Email <span class="text-danger">*</span>
+                            </label>
+                            <input type="email" name="email" class="form-control" 
+                                   placeholder="Nhập email của bạn" required
+                                   th:value="${email != null ? email : ''}">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">
+                                <i class="bi bi-phone"></i> Số Điện Thoại
+                            </label>
+                            <input type="tel" name="phone" class="form-control" 
+                                   placeholder="Nhập số điện thoại (tùy chọn)"
+                                   th:value="${phone != null ? phone : ''}">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">
+                                <i class="bi bi-lock"></i> Mật Khẩu <span class="text-danger">*</span>
+                            </label>
+                            <input type="password" name="password" id="password" class="form-control" 
+                                   placeholder="Nhập mật khẩu (ít nhất 6 ký tự)" required minlength="6">
+                            <small class="password-strength" id="passwordStrength"></small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">
+                                <i class="bi bi-lock-fill"></i> Xác Nhận Mật Khẩu <span class="text-danger">*</span>
+                            </label>
+                            <input type="password" name="confirmPassword" id="confirmPassword" class="form-control" 
+                                   placeholder="Nhập lại mật khẩu" required minlength="6">
+                            <small class="text-danger" id="passwordMatch" style="display: none;">
+                                <i class="bi bi-x-circle"></i> Mật khẩu xác nhận không khớp
+                            </small>
+                        </div>
+
+                        <div class="mb-3 form-check">
+                            <input type="checkbox" class="form-check-input" id="agreeTerms" required>
+                            <label class="form-check-label" for="agreeTerms">
+                                Tôi đồng ý với <a href="#">Điều khoản sử dụng</a> và <a href="#">Chính sách bảo mật</a>
+                            </label>
+                        </div>
+
+                        <button type="submit" class="btn btn-register">
+                            <i class="bi bi-person-plus"></i> Đăng Ký
+                        </button>
+                    </form>
+
+                    <div class="login-link">
+                        <p>Đã có tài khoản? <a href="/auth/login">Đăng nhập ngay</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Kiểm tra mật khẩu khớp
+        const password = document.getElementById('password');
+        const confirmPassword = document.getElementById('confirmPassword');
+        const passwordMatch = document.getElementById('passwordMatch');
+        const passwordStrength = document.getElementById('passwordStrength');
+
+        function checkPasswordMatch() {
+            if (confirmPassword.value && password.value !== confirmPassword.value) {
+                passwordMatch.style.display = 'block';
+                confirmPassword.setCustomValidity('Mật khẩu xác nhận không khớp');
+            } else {
+                passwordMatch.style.display = 'none';
+                confirmPassword.setCustomValidity('');
+            }
+        }
+
+        function checkPasswordStrength() {
+            const pwd = password.value;
+            if (pwd.length === 0) {
+                passwordStrength.textContent = '';
+                return;
+            }
+
+            let strength = 0;
+            if (pwd.length >= 6) strength++;
+            if (pwd.length >= 8) strength++;
+            if (/[a-z]/.test(pwd) && /[A-Z]/.test(pwd)) strength++;
+            if (/[0-9]/.test(pwd)) strength++;
+            if (/[^a-zA-Z0-9]/.test(pwd)) strength++;
+
+            if (strength <= 2) {
+                passwordStrength.textContent = 'Độ mạnh: Yếu';
+                passwordStrength.className = 'password-strength password-weak';
+            } else if (strength <= 3) {
+                passwordStrength.textContent = 'Độ mạnh: Trung bình';
+                passwordStrength.className = 'password-strength password-medium';
+            } else {
+                passwordStrength.textContent = 'Độ mạnh: Mạnh';
+                passwordStrength.className = 'password-strength password-strong';
+            }
+        }
+
+        password.addEventListener('input', checkPasswordStrength);
+        password.addEventListener('input', checkPasswordMatch);
+        confirmPassword.addEventListener('input', checkPasswordMatch);
+
+        // Validation form
+        document.getElementById('registerForm').addEventListener('submit', function(e) {
+            if (password.value !== confirmPassword.value) {
+                e.preventDefault();
+                alert('Mật khẩu xác nhận không khớp!');
+                return false;
+            }
+        });
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,12 @@
+Copy toàn bộ code này vào file: 
+doanchuyennganh/src/main/resources/templates/admin/dashboard.html
+
+=================================================================
+
+Xem file ADMIN-SIDEBAR-GUIDE.md để biết hướng dẫn chi tiết!
+
+Sau khi copy xong:
+1. Chạy ứng dụng: mvn spring-boot:run
+2. Truy cập: http://localhost:8080/admin/dashboard
+
+Sidebar sẽ hiển thị bên trái với các icon Font Awesome đẹp mắt!

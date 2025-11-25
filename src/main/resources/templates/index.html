@@ -1,0 +1,839 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"></html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hotel Booking Landing Page</title>
+
+    <style>
+        * {
+          margin: 0;
+          padding: 0;
+          box-sizing: border-box;
+        }
+
+        body {
+          font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+          line-height: 1.6;
+          overflow-x: hidden;
+          transition: background-color 0.3s ease, color 0.3s ease;
+          box-sizing: border-box;
+        }
+
+        html, body {
+          height: 100%;
+        }
+
+        /* Light Mode Colors */
+        :root {
+          --bg-primary: #FFFFFF;
+          --bg-secondary: #F8F9FA;
+          --text-primary: #1A1A1A;
+          --accent-primary: #2563EB;
+          --accent-secondary: #3B82F6;
+        }
+
+        /* Dark Mode Colors */
+        body.dark-mode {
+          --bg-primary: #1A1A1A;
+          --bg-secondary: #2D2D2D;
+          --text-primary: #FFFFFF;
+          --accent-primary: #3B82F6;
+          --accent-secondary: #60A5FA;
+        }
+
+        body {
+          background-color: var(--bg-primary);
+          color: var(--text-primary);
+        }
+
+        /* Header Styles */
+        header {
+          position: fixed;
+          top: 0;
+          left: 0;
+          right: 0;
+          background: var(--bg-primary);
+          backdrop-filter: blur(10px);
+          z-index: 1000;
+          transition: all 0.3s ease;
+          box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .header-container {
+          max-width: 1200px;
+          margin: 0 auto;
+          padding: 1rem 2rem;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+        }
+
+        .logo {
+          font-size: 1.5rem;
+          font-weight: 700;
+          color: var(--accent-primary);
+          text-decoration: none;
+          display: flex;
+          align-items: center;
+          gap: 0.5rem;
+        }
+
+        nav {
+          display: flex;
+          gap: 2rem;
+          align-items: center;
+        }
+
+        nav a {
+          color: var(--text-primary);
+          text-decoration: none;
+          font-weight: 500;
+          transition: color 0.3s ease;
+          position: relative;
+        }
+
+        nav a::after {
+          content: '';
+          position: absolute;
+          bottom: -5px;
+          left: 0;
+          width: 0;
+          height: 2px;
+          background: var(--accent-primary);
+          transition: width 0.3s ease;
+        }
+
+        nav a:hover::after {
+          width: 100%;
+        }
+
+        .header-actions {
+          display: flex;
+          gap: 1rem;
+          align-items: center;
+        }
+
+        .theme-toggle {
+          background: var(--bg-secondary);
+          border: none;
+          width: 40px;
+          height: 40px;
+          border-radius: 50%;
+          cursor: pointer;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          transition: all 0.3s ease;
+        }
+
+        .theme-toggle:hover {
+          transform: scale(1.1);
+        }
+
+        .login-btn {
+          background: var(--accent-primary);
+          color: white;
+          border: none;
+          padding: 0.75rem 1.5rem;
+          border-radius: 8px;
+          font-weight: 600;
+          cursor: pointer;
+          transition: all 0.3s ease;
+          text-decoration: none;
+          display: inline-block;
+        }
+
+        .login-btn:hover {
+          background: var(--accent-secondary);
+          transform: translateY(-2px);
+          box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+
+        .user-info {
+          display: flex;
+          align-items: center;
+          gap: 1rem;
+          color: white;
+        }
+
+        .user-name {
+          font-weight: 600;
+          color: white;
+        }
+
+        .logout-btn {
+          background: #dc3545;
+        }
+
+        .logout-btn:hover {
+          background: #c82333;
+        }
+
+        .avatar {
+          width: 36px;
+          height: 36px;
+          border-radius: 50%;
+          object-fit: cover;
+          border: 2px solid rgba(255,255,255,0.8);
+        }
+        .avatar-fallback {
+          width: 36px;
+          height: 36px;
+          border-radius: 50%;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          background: var(--accent-secondary);
+          color: #fff;
+          font-weight: 700;
+        }
+
+        /* Hero Section */
+        .hero {
+          min-height: 100%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          padding: 6rem 2rem 4rem;
+          background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+          position: relative;
+          overflow: hidden;
+        }
+
+        .hero::before {
+          content: '';
+          position: absolute;
+          top: -50%;
+          right: -20%;
+          width: 600px;
+          height: 600px;
+          background: var(--accent-primary);
+          opacity: 0.05;
+          border-radius: 50%;
+          animation: float 20s ease-in-out infinite;
+        }
+
+        @keyframes float {
+          0%, 100% { transform: translate(0, 0) rotate(0deg); }
+          50% { transform: translate(-50px, 50px) rotate(180deg); }
+        }
+
+        .hero-content {
+          max-width: 1200px;
+          text-align: center;
+          position: relative;
+          z-index: 1;
+        }
+
+        .hero h1 {
+          font-size: 3.5rem;
+          font-weight: 800;
+          margin-bottom: 1.5rem;
+          background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+          background-clip: text;
+          animation: fadeInUp 0.8s ease;
+        }
+
+        .hero p {
+          font-size: 1.25rem;
+          color: var(--text-primary);
+          opacity: 0.8;
+          margin-bottom: 2rem;
+          animation: fadeInUp 0.8s ease 0.2s backwards;
+        }
+
+        .cta-button {
+          background: var(--accent-primary);
+          color: white;
+          border: none;
+          padding: 1rem 2.5rem;
+          font-size: 1.1rem;
+          font-weight: 600;
+          border-radius: 12px;
+          cursor: pointer;
+          transition: all 0.3s ease;
+          animation: fadeInUp 0.8s ease 0.4s backwards;
+        }
+
+        .cta-button:hover {
+          background: var(--accent-secondary);
+          transform: translateY(-3px);
+          box-shadow: 0 8px 20px rgba(37, 99, 235, 0.4);
+        }
+
+        @keyframes fadeInUp {
+          from {
+            opacity: 0;
+            transform: translateY(30px);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+
+        /* Search Box */
+        .search-box {
+          background: var(--bg-primary);
+          padding: 2rem;
+          border-radius: 16px;
+          box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+          margin-top: 3rem;
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+          gap: 1rem;
+          animation: fadeInUp 0.8s ease 0.6s backwards;
+        }
+
+        .search-field {
+          display: flex;
+          flex-direction: column;
+          gap: 0.5rem;
+        }
+
+        .search-field label {
+          font-weight: 600;
+          font-size: 0.9rem;
+        }
+
+        .search-field input,
+        .search-field select {
+          padding: 0.75rem;
+          border: 2px solid var(--bg-secondary);
+          border-radius: 8px;
+          background: var(--bg-secondary);
+          color: var(--text-primary);
+          font-size: 1rem;
+          transition: all 0.3s ease;
+        }
+
+        .search-field input:focus,
+        .search-field select:focus {
+          outline: none;
+          border-color: var(--accent-primary);
+        }
+
+        .search-btn {
+          background: var(--accent-primary);
+          color: white;
+          border: none;
+          padding: 0.75rem 2rem;
+          border-radius: 8px;
+          font-weight: 600;
+          cursor: pointer;
+          transition: all 0.3s ease;
+          align-self: flex-end;
+        }
+
+        .search-btn:hover {
+          background: var(--accent-secondary);
+          transform: translateY(-2px);
+        }
+
+        /* Features Section */
+        .features {
+          padding: 5rem 2rem;
+          background: var(--bg-secondary);
+        }
+
+        .features-container {
+          max-width: 1200px;
+          margin: 0 auto;
+        }
+
+        .section-title {
+          text-align: center;
+          font-size: 2.5rem;
+          font-weight: 700;
+          margin-bottom: 3rem;
+        }
+
+        .features-grid {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+          gap: 2rem;
+        }
+
+        .feature-card {
+          background: var(--bg-primary);
+          padding: 2rem;
+          border-radius: 16px;
+          text-align: center;
+          transition: all 0.3s ease;
+          cursor: pointer;
+        }
+
+        .feature-card:hover {
+          transform: translateY(-10px);
+          box-shadow: 0 15px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .feature-icon {
+          font-size: 3rem;
+          margin-bottom: 1rem;
+        }
+
+        .feature-card h3 {
+          font-size: 1.5rem;
+          margin-bottom: 1rem;
+          color: var(--accent-primary);
+        }
+
+        .feature-card p {
+          opacity: 0.8;
+        }
+
+        /* Destinations Section */
+        .destinations {
+          padding: 5rem 2rem;
+          background: var(--bg-primary);
+        }
+
+        .destinations-container {
+          max-width: 1200px;
+          margin: 0 auto;
+        }
+
+        .destinations-grid {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+          gap: 2rem;
+        }
+
+        .destination-card {
+          background: var(--bg-secondary);
+          border-radius: 16px;
+          overflow: hidden;
+          transition: all 0.3s ease;
+          cursor: pointer;
+        }
+
+        .destination-card:hover {
+          transform: translateY(-10px);
+          box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .destination-image {
+          width: 100%;
+          height: 250px;
+          background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 4rem;
+        }
+
+        .destination-info {
+          padding: 1.5rem;
+        }
+
+        .destination-info h3 {
+          font-size: 1.5rem;
+          margin-bottom: 0.5rem;
+        }
+
+        .destination-info p {
+          opacity: 0.8;
+          margin-bottom: 1rem;
+        }
+
+        .price {
+          font-size: 1.5rem;
+          font-weight: 700;
+          color: var(--accent-primary);
+        }
+
+        /* Footer */
+        footer {
+          background: var(--bg-secondary);
+          padding: 3rem 2rem 1.5rem;
+        }
+
+        .footer-container {
+          max-width: 1200px;
+          margin: 0 auto;
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+          gap: 2rem;
+          margin-bottom: 2rem;
+        }
+
+        .footer-section h4 {
+          font-size: 1.2rem;
+          margin-bottom: 1rem;
+          color: var(--accent-primary);
+        }
+
+        .footer-section ul {
+          list-style: none;
+        }
+
+        .footer-section ul li {
+          margin-bottom: 0.5rem;
+        }
+
+        .footer-section a {
+          color: var(--text-primary);
+          text-decoration: none;
+          opacity: 0.8;
+          transition: opacity 0.3s ease;
+        }
+
+        .footer-section a:hover {
+          opacity: 1;
+        }
+
+        .footer-bottom {
+          text-align: center;
+          padding-top: 2rem;
+          border-top: 1px solid var(--text-primary);
+          opacity: 0.6;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+          .hero h1 {
+            font-size: 2rem;
+          }
+
+          .hero p {
+            font-size: 1rem;
+          }
+
+          nav {
+            display: none;
+          }
+
+          .search-box {
+            grid-template-columns: 1fr;
+          }
+        }
+    </style>
+    <style>@view-transition { navigation: auto; }</style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+</head>
+<body><!-- Header -->
+<header>
+    <div class="header-container"><a href="#" class="logo">  <span id="site-name">LuxStay</span> </a>
+        <nav>
+            <a href="#home">Trang Chủ</a>
+            <a href="/rooms">Rooms</a>
+            <a href="#destinations">Điểm Đến</a>
+            <a href="#contact">Liên Hệ</a>
+        </nav>
+        <div class="header-actions">
+            <button class="theme-toggle" id="theme-toggle" aria-label="Toggle theme"> <span id="theme-icon">🌙</span> </button>
+            <div th:if="${user != null}" class="user-info">
+                <i class="fa-solid fa-circle-user" style="font-size: 28px; color: #fff;"></i>
+                <span class="user-name" th:text="${user.fullName}"></span>
+                <a href="/auth/logout" class="login-btn logout-btn">Đăng Xuất</a>
+            </div>
+            <div th:if="${user == null}" style="display: flex; gap: 0.5rem; align-items: center;">
+                <a href="/auth/login" class="login-btn">Đăng Nhập</a>
+                <a href="/auth/register" class="login-btn" style="background: var(--accent-secondary);">Đăng Ký</a>
+            </div>
+        </div>
+    </div>
+</header><!-- Hero Section -->
+<section class="hero" id="home">
+    <div class="hero-content">
+        <h1 id="hero-title">Khám Phá Kỳ Nghỉ Hoàn Hảo</h1>
+        <p id="hero-subtitle">Đặt phòng khách sạn tốt nhất với giá ưu đãi nhất trên toàn thế giới</p><button class="cta-button" id="cta-button">Khám Phá Ngay</button>
+        <div class="search-box">
+            <div class="search-field"><label for="destination">Điểm Đến</label> <input type="text" id="destination" placeholder="Bạn muốn đi đâu?">
+            </div>
+            <div class="search-field"><label for="checkin">Ngày Nhận Phòng</label> <input type="date" id="checkin">
+            </div>
+            <div class="search-field"><label for="checkout">Ngày Trả Phòng</label> <input type="date" id="checkout">
+            </div>
+            <div class="search-field"><label for="guests">Số Khách</label> <select id="guests"> <option>1 Khách</option> <option>2 Khách</option> <option>3 Khách</option> <option>4+ Khách</option> </select>
+            </div><button class="search-btn">Tìm Kiếm</button>
+        </div>
+    </div>
+</section><!-- Features Section -->
+<section class="features" id="features">
+    <div class="features-container">
+        <h2 class="section-title" id="features-title">Tại Sao Chọn Chúng Tôi</h2>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    💰
+                </div>
+                <h3>Giá Tốt Nhất</h3>
+                <p>Cam kết giá tốt nhất thị trường với nhiều ưu đãi hấp dẫn</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    🌍
+                </div>
+                <h3>Toàn Cầu</h3>
+                <p>Hơn 1 triệu khách sạn tại 200+ quốc gia trên toàn thế giới</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    ⚡
+                </div>
+                <h3>Đặt Phòng Nhanh</h3>
+                <p>Xác nhận tức thì, thanh toán an toàn và linh hoạt</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    🎯
+                </div>
+                <h3>Hỗ Trợ 24/7</h3>
+                <p>Đội ngũ chăm sóc khách hàng luôn sẵn sàng hỗ trợ bạn</p>
+            </div>
+        </div>
+    </div>
+</section><!-- Destinations Section -->
+<section class="destinations" id="destinations">
+    <div class="destinations-container">
+        <h2 class="section-title">Điểm Đến Phổ Biến</h2>
+        <div class="destinations-grid">
+            <div class="destination-card">
+                <div class="destination-image">
+                    🏖️
+                </div>
+                <div class="destination-info">
+                    <h3>Đà Nẵng</h3>
+                    <p>Thành phố biển xinh đẹp với bãi cát trắng và ẩm thực tuyệt vời</p>
+                    <div class="price">
+                        Từ 500.000đ/đêm
+                    </div>
+                </div>
+            </div>
+            <div class="destination-card">
+                <div class="destination-image">
+                    🏙️
+                </div>
+                <div class="destination-info">
+                    <h3>Hà Nội</h3>
+                    <p>Thủ đô ngàn năm văn hiến với nhiều di tích lịch sử</p>
+                    <div class="price">
+                        Từ 400.000đ/đêm
+                    </div>
+                </div>
+            </div>
+            <div class="destination-card">
+                <div class="destination-image">
+                    🌆
+                </div>
+                <div class="destination-info">
+                    <h3>Sài Gòn</h3>
+                    <p>Thành phố năng động với cuộc sống sôi động về đêm</p>
+                    <div class="price">
+                        Từ 450.000đ/đêm
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section><!-- Footer -->
+<footer>
+    <div class="footer-container">
+        <div class="footer-section">
+            <h4>Về Chúng Tôi</h4>
+            <ul>
+                <li><a href="#">Giới Thiệu</a></li>
+                <li><a href="#">Tuyển Dụng</a></li>
+                <li><a href="#">Tin Tức</a></li>
+                <li><a href="#">Đối Tác</a></li>
+            </ul>
+        </div>
+        <div class="footer-section">
+            <h4>Hỗ Trợ</h4>
+            <ul>
+                <li><a href="#">Trung Tâm Trợ Giúp</a></li>
+                <li><a href="#">Chính Sách</a></li>
+                <li><a href="#">Điều Khoản</a></li>
+                <li><a href="#">Bảo Mật</a></li>
+            </ul>
+        </div>
+        <div class="footer-section">
+            <h4>Liên Hệ</h4>
+            <ul>
+                <li><a href="#">Email: info@luxstay.com</a></li>
+                <li><a href="#">Hotline: 1900 1234</a></li>
+                <li><a href="#">Facebook</a></li>
+                <li><a href="#">Instagram</a></li>
+            </ul>
+        </div>
+        <div class="footer-section">
+            <h4>Tải Ứng Dụng</h4>
+            <ul>
+                <li><a href="#">📱 App Store</a></li>
+                <li><a href="#">🤖 Google Play</a></li>
+            </ul>
+        </div>
+    </div>
+    <div class="footer-bottom" id="footer-text">
+        © 2024 LuxStay. All rights reserved.
+    </div>
+</footer>
+<script>
+    const defaultConfig = {
+      site_name: "LuxStay",
+      hero_title: "Khám Phá Kỳ Nghỉ Hoàn Hảo",
+      hero_subtitle: "Đặt phòng khách sạn tốt nhất với giá ưu đãi nhất trên toàn thế giới",
+      cta_button: "Khám Phá Ngay",
+      features_title: "Tại Sao Chọn Chúng Tôi",
+      footer_text: "© 2024 LuxStay. All rights reserved.",
+      background_color: "#FFFFFF",
+      surface_color: "#F8F9FA",
+      text_color: "#1A1A1A",
+      primary_action_color: "#2563EB",
+      secondary_action_color: "#3B82F6",
+      font_family: "Inter",
+      font_size: 16
+    };
+
+    let config = { ...defaultConfig };
+
+    // Theme Toggle
+    const themeToggle = document.getElementById('theme-toggle');
+    const themeIcon = document.getElementById('theme-icon');
+    let isDarkMode = false;
+
+    themeToggle.addEventListener('click', () => {
+      isDarkMode = !isDarkMode;
+      document.body.classList.toggle('dark-mode');
+      themeIcon.textContent = isDarkMode ? '☀️' : '🌙';
+    });
+
+    // Smooth Scroll
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function (e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth' });
+        }
+      });
+    });
+
+    // Animation on Scroll
+    const observerOptions = {
+      threshold: 0.1,
+      rootMargin: '0px 0px -50px 0px'
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.style.opacity = '1';
+          entry.target.style.transform = 'translateY(0)';
+        }
+      });
+    }, observerOptions);
+
+    document.querySelectorAll('.feature-card, .destination-card').forEach(el => {
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(30px)';
+      el.style.transition = 'all 0.6s ease';
+      observer.observe(el);
+    });
+
+    async function onConfigChange(newConfig) {
+      config = { ...config, ...newConfig };
+
+      const customFont = config.font_family || defaultConfig.font_family;
+      const baseFontStack = '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      const baseSize = config.font_size || defaultConfig.font_size;
+
+      document.body.style.fontFamily = `${customFont}, ${baseFontStack}`;
+
+      document.getElementById('site-name').textContent = config.site_name || defaultConfig.site_name;
+      document.getElementById('hero-title').textContent = config.hero_title || defaultConfig.hero_title;
+      document.getElementById('hero-subtitle').textContent = config.hero_subtitle || defaultConfig.hero_subtitle;
+      document.getElementById('cta-button').textContent = config.cta_button || defaultConfig.cta_button;
+      document.getElementById('features-title').textContent = config.features_title || defaultConfig.features_title;
+      document.getElementById('footer-text').textContent = config.footer_text || defaultConfig.footer_text;
+
+      document.documentElement.style.setProperty('--bg-primary', config.background_color || defaultConfig.background_color);
+      document.documentElement.style.setProperty('--bg-secondary', config.surface_color || defaultConfig.surface_color);
+      document.documentElement.style.setProperty('--text-primary', config.text_color || defaultConfig.text_color);
+      document.documentElement.style.setProperty('--accent-primary', config.primary_action_color || defaultConfig.primary_action_color);
+      document.documentElement.style.setProperty('--accent-secondary', config.secondary_action_color || defaultConfig.secondary_action_color);
+
+      document.querySelector('.hero h1').style.fontSize = `${baseSize * 2.2}px`;
+      document.querySelector('.hero p').style.fontSize = `${baseSize * 1.25}px`;
+      document.querySelector('.section-title').style.fontSize = `${baseSize * 2}px`;
+      document.querySelectorAll('.feature-card h3').forEach(el => el.style.fontSize = `${baseSize * 1.5}px`);
+      document.querySelectorAll('.feature-card p').forEach(el => el.style.fontSize = `${baseSize}px`);
+    }
+
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange,
+        mapToCapabilities: (config) => ({
+          recolorables: [
+            {
+              get: () => config.background_color || defaultConfig.background_color,
+              set: (value) => {
+                config.background_color = value;
+                window.elementSdk.setConfig({ background_color: value });
+              }
+            },
+            {
+              get: () => config.surface_color || defaultConfig.surface_color,
+              set: (value) => {
+                config.surface_color = value;
+                window.elementSdk.setConfig({ surface_color: value });
+              }
+            },
+            {
+              get: () => config.text_color || defaultConfig.text_color,
+              set: (value) => {
+                config.text_color = value;
+                window.elementSdk.setConfig({ text_color: value });
+              }
+            },
+            {
+              get: () => config.primary_action_color || defaultConfig.primary_action_color,
+              set: (value) => {
+                config.primary_action_color = value;
+                window.elementSdk.setConfig({ primary_action_color: value });
+              }
+            },
+            {
+              get: () => config.secondary_action_color || defaultConfig.secondary_action_color,
+              set: (value) => {
+                config.secondary_action_color = value;
+                window.elementSdk.setConfig({ secondary_action_color: value });
+              }
+            }
+          ],
+          borderables: [],
+          fontEditable: {
+            get: () => config.font_family || defaultConfig.font_family,
+            set: (value) => {
+              config.font_family = value;
+              window.elementSdk.setConfig({ font_family: value });
+            }
+          },
+          fontSizeable: {
+            get: () => config.font_size || defaultConfig.font_size,
+            set: (value) => {
+              config.font_size = value;
+              window.elementSdk.setConfig({ font_size: value });
+            }
+          }
+        }),
+        mapToEditPanelValues: (config) => new Map([
+          ["site_name", config.site_name || defaultConfig.site_name],
+          ["hero_title", config.hero_title || defaultConfig.hero_title],
+          ["hero_subtitle", config.hero_subtitle || defaultConfig.hero_subtitle],
+          ["cta_button", config.cta_button || defaultConfig.cta_button],
+          ["features_title", config.features_title || defaultConfig.features_title],
+          ["footer_text", config.footer_text || defaultConfig.footer_text]
+        ])
+      });
+    }
+</script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'99c3b59d4262fd22',t:'MTc2Mjc1ODQxMC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

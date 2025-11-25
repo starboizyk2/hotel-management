@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Form Dịch Vụ</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        .admin-content { margin-left: 240px; }
+        @media (max-width: 991.98px){ .admin-content { margin-left: 0; } }
+        
+        .form-container {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .form-card {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .form-control, .form-select {
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 0.75rem 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+        
+        .form-label {
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 0.5rem;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 10px;
+            padding: 0.75rem 2rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-secondary {
+            border-radius: 10px;
+            padding: 0.75rem 2rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+        }
+        
+        .price-input-group {
+            position: relative;
+        }
+        
+        .price-input-group .form-control {
+            padding-left: 3rem;
+        }
+        
+        .price-input-group .input-group-text {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            background: transparent;
+            border: none;
+            color: #6c757d;
+            font-weight: 600;
+        }
+        
+        .header-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.6s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .form-floating label {
+            color: #6c757d;
+        }
+        
+        .form-floating .form-control:focus ~ label,
+        .form-floating .form-control:not(:placeholder-shown) ~ label,
+        .form-floating .form-select ~ label {
+            color: #667eea;
+        }
+        
+        .alert {
+            border-radius: 10px;
+            border: none;
+        }
+        
+        .required-star {
+            color: #dc3545;
+        }
+    </style>
+</head>
+<body>
+    <div th:replace="admin/fragments/sidebar :: sidebar('Quản Trị', 'services')"></div>
+
+    <div class="container mt-4 admin-content">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 col-md-10">
+                <div class="form-container fade-in">
+                    <div class="form-card">
+                        <!-- Header -->
+                        <div class="text-center mb-4">
+                            <div class="header-icon mx-auto">
+                                <i class="bi bi-gear-fill"></i>
+                            </div>
+                            <h2 class="mb-1" th:text="${service.id != null ? 'Cập Nhật Dịch Vụ' : 'Thêm Dịch Vụ Mới'}">
+                                Thêm Dịch Vụ Mới
+                            </h2>
+                            <p class="text-muted" th:text="${service.id != null ? 'Chỉnh sửa thông tin dịch vụ' : 'Điền thông tin để tạo dịch vụ mới'}">
+                                Điền thông tin để tạo dịch vụ mới
+                            </p>
+                        </div>
+
+                        <!-- Notifications -->
+                        <div th:if="${error}" class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
+                            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                            <strong>Lỗi!</strong> <span th:text="${error}"></span>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+
+                        <div th:if="${success}" class="alert alert-success alert-dismissible fade show mb-4" role="alert">
+                            <i class="bi bi-check-circle-fill me-2"></i>
+                            <strong>Thành công!</strong> <span th:text="${success}"></span>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+
+                        <!-- Form -->
+                        <form th:action="@{/admin/services/save}" th:object="${service}" method="post" class="needs-validation" novalidate>
+                            <input type="hidden" th:field="*{id}">
+                            
+
+                            <!-- Service Name -->
+                            <div class="form-floating mb-3">
+                                <input type="text" th:field="*{name}" class="form-control" 
+                                       id="serviceName" placeholder="Tên dịch vụ" required>
+                                <label for="serviceName">
+                                    <i class="bi bi-tag me-1"></i> Tên Dịch Vụ <span class="required-star">*</span>
+                                </label>
+                                <div class="invalid-feedback">
+                                    Vui lòng nhập tên dịch vụ
+                                </div>
+                            </div>
+
+                            <!-- Description -->
+                            <div class="form-floating mb-3">
+                                <textarea th:field="*{description}" class="form-control" 
+                                          id="serviceDescription" placeholder="Mô tả chi tiết" 
+                                          style="height: 120px" required></textarea>
+                                <label for="serviceDescription">
+                                    <i class="bi bi-text-paragraph me-1"></i> Mô Tả Chi Tiết <span class="required-star">*</span>
+                                </label>
+                                <div class="invalid-feedback">
+                                    Vui lòng nhập mô tả dịch vụ
+                                </div>
+                                <small class="text-muted">Mô tả chi tiết về dịch vụ và tính năng của nó</small>
+                            </div>
+
+                            <!-- Price -->
+                            <div class="mb-3">
+                                <label for="servicePrice" class="form-label">
+                                    <i class="bi bi-currency-exchange me-1"></i> Giá Dịch Vụ <span class="required-star">*</span>
+                                </label>
+                                <div class="price-input-group">
+                                    <span class="input-group-text">VNĐ</span>
+                                    <input type="number" th:field="*{price}" class="form-control" 
+                                           id="servicePrice" placeholder="0" step="0.01" min="0" required>
+                                </div>
+                                <div class="invalid-feedback">
+                                    Vui lòng nhập giá dịch vụ hợp lệ
+                                </div>
+                                <small class="text-muted">Nhập giá dịch vụ bằng VNĐ</small>
+                            </div>
+
+                            <!-- Service Type Selection -->
+                            <div class="row mb-4">
+                                <div class="col-12">
+                                    <label class="form-label">
+                                        <i class="bi bi-grid me-1"></i> Loại Dịch Vụ
+                                    </label>
+                                    <div class="row g-2">
+                                        <div class="col-md-4">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" name="serviceType" id="typeRoom" value="room">
+                                                <label class="form-check-label" for="typeRoom">
+                                                    <i class="bi bi-door-open text-primary"></i> Dịch vụ phòng
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" name="serviceType" id="typeFood" value="food">
+                                                <label class="form-check-label" for="typeFood">
+                                                    <i class="bi bi-cup-straw text-success"></i> Ẩm thực
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" name="serviceType" id="typeSpa" value="spa">
+                                                <label class="form-check-label" for="typeSpa">
+                                                    <i class="bi bi-heart-pulse text-danger"></i> Spa & Wellness
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" name="serviceType" id="typeTransport" value="transport">
+                                                <label class="form-check-label" for="typeTransport">
+                                                    <i class="bi bi-car-front text-warning"></i> Di chuyển
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" name="serviceType" id="typeOther" value="other">
+                                                <label class="form-check-label" for="typeOther">
+                                                    <i class="bi bi-three-dots text-info"></i> Khác
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Active Status -->
+                            <div class="form-check form-switch mb-4">
+                                <input class="form-check-input" type="checkbox" id="activeStatus" checked>
+                                <label class="form-check-label" for="activeStatus">
+                                    <i class="bi bi-toggle-on me-1"></i> Dịch vụ đang hoạt động
+                                </label>
+                            </div>
+
+                            <!-- Action Buttons -->
+                            <div class="d-flex justify-content-between gap-2">
+                                <a href="/admin/services" class="btn btn-secondary">
+                                    <i class="bi bi-arrow-left me-2"></i> Quay Lại
+                                </a>
+                                <div>
+                                    <button type="reset" class="btn btn-outline-danger me-2">
+                                        <i class="bi bi-arrow-clockwise me-2"></i> Làm Lại
+                                    </button>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="bi bi-check-circle me-2"></i>
+                                        <span th:text="${service.id != null ? 'Cập Nhật' : 'Thêm Mới'}">Thêm Mới</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+
+                        <!-- Additional Info -->
+                        <div class="alert alert-info mt-4">
+                            <i class="bi bi-info-circle me-2"></i>
+                            <strong>Lưu ý:</strong> Các trường có dấu <span class="required-star">*</span> là bắt buộc phải nhập.
+                            Dịch vụ sẽ được hiển thị cho khách hàng sau khi được thêm vào hệ thống.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Form validation
+        (function () {
+            'use strict'
+            var forms = document.querySelectorAll('.needs-validation')
+            Array.prototype.slice.call(forms).forEach(function (form) {
+                form.addEventListener('submit', function (event) {
+                    if (!form.checkValidity()) {
+                        event.preventDefault()
+                        event.stopPropagation()
+                    }
+                    form.classList.add('was-validated')
+                }, false)
+            })
+        })()
+
+        // Price formatting
+        document.getElementById('servicePrice').addEventListener('input', function(e) {
+            let value = e.target.value;
+            if (value < 0) {
+                e.target.value = 0;
+            }
+        });
+
+        // Character counter for description
+        const description = document.getElementById('serviceDescription');
+        const maxLength = 500;
+        
+        description.addEventListener('input', function() {
+            const remaining = maxLength - this.value.length;
+            if (remaining < 50) {
+                this.style.borderColor = '#ffc107';
+            } else {
+                this.style.borderColor = '';
+            }
+        });
+    </script>
+</body>
+</html>

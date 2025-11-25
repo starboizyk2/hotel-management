@@ -1,0 +1,1023 @@
+<!doctype html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hotel Rooms Booking</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+    <style>
+        * {
+          margin: 0;
+          padding: 0;
+          box-sizing: border-box;
+   }
+
+        body {
+          font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+          line-height: 1.6;
+          overflow-x: hidden;
+          transition: background-color 0.3s ease, color 0.3s ease;
+          box-sizing: border-box;
+        }
+
+        html, body {
+          height: 100%;
+        }
+
+        /* Color Variables */
+        :root {
+          --bg-primary: #FFFFFF;
+          --bg-secondary: #F8F9FA;
+          --text-primary: #1A1A1A;
+          --accent-primary: #2563EB;
+          --accent-secondary: #3B82F6;
+        }
+
+        body.dark-mode {
+          --bg-primary: #1A1A1A;
+          --bg-secondary: #2D2D2D;
+          --text-primary: #FFFFFF;
+          --accent-primary: #3B82F6;
+          --accent-secondary: #60A5FA;
+        }
+
+        body {
+          background-color: var(--bg-primary);
+          color: var(--text-primary);
+        }
+
+        /* Header */
+        header {
+          position: fixed;
+          top: 0;
+          left: 0;
+          right: 0;
+          background: var(--bg-primary);
+          backdrop-filter: blur(10px);
+          z-index: 1000;
+          box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .header-container {
+          max-width: 1400px;
+          margin: 0 auto;
+          padding: 1rem 2rem;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+        }
+
+        .logo {
+          font-size: 1.5rem;
+          font-weight: 700;
+          color: var(--accent-primary);
+          text-decoration: none;
+          display: flex;
+          align-items: center;
+          gap: 0.5rem;
+        }
+
+        .theme-toggle {
+          background: var(--bg-secondary);
+          border: none;
+          width: 40px;
+          height: 40px;
+          border-radius: 50%;
+          cursor: pointer;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          transition: all 0.3s ease;
+          font-size: 1.2rem;
+        }
+
+        .theme-toggle:hover {
+          transform: scale(1.1);
+        }
+
+        /* Main Container */
+        main {
+          padding-top: 80px;
+          min-height: 100%;
+        }
+
+        /* Hero Section */
+        .hero-section {
+          background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+          padding: 3rem 2rem;
+          text-align: center;
+        }
+
+        .hero-section h1 {
+          font-size: 2.5rem;
+          font-weight: 800;
+          margin-bottom: 0.5rem;
+          background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+          background-clip: text;
+        }
+
+        .hero-section p {
+          font-size: 1.1rem;
+          opacity: 0.8;
+        }
+
+        /* Content Container */
+        .content-container {
+          max-width: 1400px;
+          margin: 0 auto;
+          padding: 2rem;
+          display: grid;
+          grid-template-columns: 300px 1fr;
+          gap: 2rem;
+        }
+
+        /* Sidebar Filters */
+        .sidebar {
+          background: var(--bg-secondary);
+          padding: 1.5rem;
+          border-radius: 16px;
+          height: fit-content;
+          position: sticky;
+          top: 100px;
+        }
+
+        .sidebar h2 {
+          font-size: 1.5rem;
+          margin-bottom: 1.5rem;
+          color: var(--accent-primary);
+        }
+
+        .filter-group {
+          margin-bottom: 2rem;
+        }
+
+        .filter-group h3 {
+          font-size: 1rem;
+          font-weight: 600;
+          margin-bottom: 1rem;
+        }
+
+        .filter-group label {
+          display: flex;
+          align-items: center;
+          gap: 0.5rem;
+          margin-bottom: 0.75rem;
+          cursor: pointer;
+          font-size: 0.95rem;
+        }
+
+        .filter-group input[type="checkbox"] {
+          width: 18px;
+          height: 18px;
+          cursor: pointer;
+          accent-color: var(--accent-primary);
+        }
+
+        .filter-group input[type="range"] {
+          width: 100%;
+          margin-top: 0.5rem;
+          accent-color: var(--accent-primary);
+        }
+
+        .price-display {
+          display: flex;
+          justify-content: space-between;
+          font-size: 0.9rem;
+          margin-top: 0.5rem;
+          opacity: 0.8;
+        }
+
+        .reset-filters {
+          width: 100%;
+          padding: 0.75rem;
+          background: var(--accent-primary);
+          color: white;
+          border: none;
+          border-radius: 8px;
+          font-weight: 600;
+          cursor: pointer;
+          transition: all 0.3s ease;
+        }
+
+        .reset-filters:hover {
+          background: var(--accent-secondary);
+          transform: translateY(-2px);
+        }
+
+        /* Rooms Grid */
+        .rooms-section {
+          display: flex;
+          flex-direction: column;
+          gap: 1.5rem;
+        }
+
+        .results-header {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          padding-bottom: 1rem;
+          border-bottom: 2px solid var(--bg-secondary);
+        }
+
+        .results-count {
+          font-size: 1.1rem;
+          font-weight: 600;
+        }
+
+        .sort-select {
+          padding: 0.5rem 1rem;
+          border: 2px solid var(--bg-secondary);
+          border-radius: 8px;
+          background: var(--bg-secondary);
+          color: var(--text-primary);
+          font-weight: 500;
+          cursor: pointer;
+        }
+
+        .rooms-grid {
+          display: grid;
+          gap: 1.5rem;
+        }
+
+        /* Room Card */
+        .room-card {
+          background: var(--bg-secondary);
+          border-radius: 16px;
+          overflow: hidden;
+          display: grid;
+          grid-template-columns: 350px 1fr;
+          transition: all 0.3s ease;
+          cursor: pointer;
+        }
+
+        .room-card:hover {
+          transform: translateY(-5px);
+          box-shadow: 0 15px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .room-image {
+          width: 100%;
+          height: 100%;
+          min-height: 250px;
+          background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 4rem;
+          position: relative;
+        }
+
+        .room-badge {
+          position: absolute;
+          top: 1rem;
+          left: 1rem;
+          background: rgba(255, 255, 255, 0.95);
+          color: var(--accent-primary);
+          padding: 0.5rem 1rem;
+          border-radius: 20px;
+          font-size: 0.85rem;
+          font-weight: 700;
+        }
+
+        .room-details {
+          padding: 1.5rem;
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between;
+        }
+
+        .room-header {
+          margin-bottom: 1rem;
+        }
+
+        .room-header h3 {
+          font-size: 1.5rem;
+          margin-bottom: 0.5rem;
+        }
+
+        .room-rating {
+          display: flex;
+          align-items: center;
+          gap: 0.5rem;
+          font-size: 0.9rem;
+        }
+
+        .stars {
+          color: #FFA500;
+        }
+
+        .room-features {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 1rem;
+          margin-bottom: 1rem;
+        }
+
+        .feature {
+          display: flex;
+          align-items: center;
+          gap: 0.5rem;
+          font-size: 0.9rem;
+          opacity: 0.8;
+        }
+
+        .room-description {
+          font-size: 0.95rem;
+          opacity: 0.8;
+          margin-bottom: 1rem;
+          line-height: 1.6;
+        }
+
+        .room-footer {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          padding-top: 1rem;
+          border-top: 1px solid var(--bg-primary);
+        }
+
+        .room-price {
+          display: flex;
+          flex-direction: column;
+        }
+
+        .price-amount {
+          font-size: 1.8rem;
+          font-weight: 700;
+          color: var(--accent-primary);
+        }
+
+        .price-label {
+          font-size: 0.85rem;
+          opacity: 0.7;
+        }
+
+        .book-button {
+          background: var(--accent-primary);
+          color: white;
+          border: none;
+          padding: 0.75rem 2rem;
+          border-radius: 8px;
+          font-weight: 600;
+          font-size: 1rem;
+          cursor: pointer;
+          transition: all 0.3s ease;
+        }
+
+        .book-button:hover {
+          background: var(--accent-secondary);
+          transform: translateY(-2px);
+          box-shadow: 0 5px 15px rgba(37, 99, 235, 0.3);
+        }
+
+        /* Booking Modal */
+        .modal {
+          display: none;
+          position: fixed;
+          top: 0;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          background: rgba(0, 0, 0, 0.7);
+          z-index: 2000;
+          align-items: center;
+          justify-content: center;
+          padding: 2rem;
+        }
+
+        .modal.active {
+          display: flex;
+        }
+
+        .modal-content {
+          background: var(--bg-primary);
+          padding: 2rem;
+          border-radius: 16px;
+          max-width: 500px;
+          width: 100%;
+          max-height: 90%;
+          overflow-y: auto;
+          position: relative;
+          animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+          from {
+            opacity: 0;
+            transform: translateY(50px);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+
+        .modal-header {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          margin-bottom: 1.5rem;
+        }
+
+        .modal-header h2 {
+          font-size: 1.5rem;
+          color: var(--accent-primary);
+        }
+
+        .close-modal {
+          background: none;
+          border: none;
+          font-size: 1.5rem;
+          cursor: pointer;
+          color: var(--text-primary);
+          width: 30px;
+          height: 30px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          border-radius: 50%;
+          transition: all 0.3s ease;
+        }
+
+        .close-modal:hover {
+          background: var(--bg-secondary);
+        }
+
+        .form-group {
+          margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+          display: block;
+          font-weight: 600;
+          margin-bottom: 0.5rem;
+        }
+
+        .form-group input,
+        .form-group select {
+          width: 100%;
+          padding: 0.75rem;
+          border: 2px solid var(--bg-secondary);
+          border-radius: 8px;
+          background: var(--bg-secondary);
+          color: var(--text-primary);
+          font-size: 1rem;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+          outline: none;
+          border-color: var(--accent-primary);
+        }
+
+        .submit-booking {
+          width: 100%;
+          padding: 1rem;
+          background: var(--accent-primary);
+          color: white;
+          border: none;
+          border-radius: 8px;
+          font-weight: 600;
+          font-size: 1.1rem;
+          cursor: pointer;
+          transition: all 0.3s ease;
+        }
+
+        .submit-booking:hover {
+          background: var(--accent-secondary);
+          transform: translateY(-2px);
+        }
+
+        .success-message {
+          display: none;
+          background: #10B981;
+          color: white;
+          padding: 1rem;
+          border-radius: 8px;
+          margin-bottom: 1rem;
+          text-align: center;
+        }
+
+        .success-message.active {
+          display: block;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+          .content-container {
+            grid-template-columns: 1fr;
+          }
+
+          .sidebar {
+            position: static;
+          }
+
+          .room-card {
+            grid-template-columns: 1fr;
+          }
+
+          .room-image {
+            min-height: 200px;
+          }
+        }
+
+        @media (max-width: 768px) {
+          .hero-section h1 {
+            font-size: 1.8rem;
+          }
+
+          .room-footer {
+            flex-direction: column;
+            gap: 1rem;
+            align-items: stretch;
+          }
+
+          .book-button {
+            width: 100%;
+          }
+        }
+        @view-transition { navigation: auto; }
+    </style>
+</head>
+<body><!-- Header -->
+<header>
+    <div class="header-container">
+        <a href="#" class="logo"><span>LuxStay</span> </a>
+        <button class="theme-toggle" id="theme-toggle" aria-label="Toggle theme">
+            <span id="theme-icon">🌙</span>
+        </button>
+    </div>
+</header>
+<main><!-- Hero Section -->
+    <section class="hero-section">
+        <h1 id="page-title">Chọn Phòng Của Bạn</h1>
+        <p id="page-subtitle">Tìm phòng hoàn hảo cho kỳ nghỉ của bạn</p>
+    </section><!-- Content Container -->
+    <div class="content-container"><!-- Sidebar Filters -->
+        <aside class="sidebar">
+            <h2 id="filter-title">Bộ Lọc Tìm Kiếm</h2>
+            <div class="filter-group">
+                <h3>Loại Phòng</h3><label> <input type="checkbox" class="filter-checkbox" data-filter="type" value="standard"> <span>Phòng Standard</span> </label> <label> <input type="checkbox" class="filter-checkbox" data-filter="type" value="deluxe"> <span>Phòng Deluxe</span> </label> <label> <input type="checkbox" class="filter-checkbox" data-filter="type" value="suite"> <span>Phòng Suite</span> </label> <label> <input type="checkbox" class="filter-checkbox" data-filter="type" value="penthouse"> <span>Penthouse</span> </label>
+            </div>
+            <div class="filter-group">
+                <h3>Giá (VNĐ/đêm)</h3><input type="range" id="price-range" min="0" max="5000000" step="100000" value="5000000">
+                <div class="price-display"><span>0đ</span> <span id="max-price">5,000,000đ</span>
+                </div>
+            </div>
+            <div class="filter-group">
+                <h3>Tiện Nghi</h3><label> <input type="checkbox" class="filter-checkbox" data-filter="amenity" value="wifi"> <span>WiFi Miễn Phí</span> </label> <label> <input type="checkbox" class="filter-checkbox" data-filter="amenity" value="breakfast"> <span>Bữa Sáng</span> </label> <label> <input type="checkbox" class="filter-checkbox" data-filter="amenity" value="pool"> <span>Hồ Bơi</span> </label> <label> <input type="checkbox" class="filter-checkbox" data-filter="amenity" value="gym"> <span>Phòng Gym</span> </label> <label> <input type="checkbox" class="filter-checkbox" data-filter="amenity" value="spa"> <span>Spa</span> </label>
+            </div>
+            <div class="filter-group">
+                <h3>Đánh Giá</h3><label> <input type="checkbox" class="filter-checkbox" data-filter="rating" value="5"> <span>⭐⭐⭐⭐⭐</span> </label> <label> <input type="checkbox" class="filter-checkbox" data-filter="rating" value="4"> <span>⭐⭐⭐⭐ trở lên</span> </label> <label> <input type="checkbox" class="filter-checkbox" data-filter="rating" value="3"> <span>⭐⭐⭐ trở lên</span> </label>
+            </div><button class="reset-filters" id="reset-filters">Đặt Lại Bộ Lọc</button>
+        </aside><!-- Rooms Section -->
+        <section class="rooms-section">
+            <div class="results-header">
+                <div class="results-count" id="results-count">
+                    Tìm thấy 8 phòng
+                </div><select class="sort-select" id="sort-select"> <option value="recommended">Đề Xuất</option> <option value="price-low">Giá: Thấp đến Cao</option> <option value="price-high">Giá: Cao đến Thấp</option> <option value="rating">Đánh Giá Cao Nhất</option> </select>
+            </div>
+            <div class="rooms-grid" id="rooms-grid"><!-- Rooms will be dynamically inserted here -->
+            </div>
+        </section>
+    </div>
+</main><!-- Booking Modal -->
+<div class="modal" id="booking-modal">
+    <div class="modal-content">
+        <div class="success-message" id="success-message">
+            Đặt phòng thành công! Chúng tôi sẽ liên hệ với bạn sớm.
+        </div>
+        <div class="modal-header">
+            <h2>Đặt Phòng</h2><button class="close-modal" id="close-modal" aria-label="Close modal">✕</button>
+        </div>
+        <form id="booking-form">
+            <div class="form-group"><label for="guest-name">Họ và Tên *</label> <input type="text" id="guest-name" required placeholder="Nguyễn Văn A">
+            </div>
+            <div class="form-group"><label for="guest-email">Email *</label> <input type="email" id="guest-email" required placeholder="email@example.com">
+            </div>
+            <div class="form-group"><label for="guest-phone">Số Điện Thoại *</label> <input type="tel" id="guest-phone" required placeholder="0912345678">
+            </div>
+            <div class="form-group"><label for="checkin-date">Ngày Nhận Phòng *</label> <input type="date" id="checkin-date" required>
+            </div>
+            <div class="form-group"><label for="checkout-date">Ngày Trả Phòng *</label> <input type="date" id="checkout-date" required>
+            </div>
+            <div class="form-group"><label for="guest-count">Số Khách</label> <select id="guest-count"> <option value="1">1 Khách</option> <option value="2">2 Khách</option> <option value="3">3 Khách</option> <option value="4">4 Khách</option> </select>
+            </div>
+            <div class="form-group"><label for="special-requests">Yêu Cầu Đặc Biệt</label> <input type="text" id="special-requests" placeholder="Giường đôi, tầng cao...">
+            </div><button type="submit" class="submit-booking" id="booking-button">Xác Nhận Đặt Phòng</button>
+        </form>
+    </div>
+</div>
+<script>
+    const defaultConfig = {
+      page_title: "Chọn Phòng Của Bạn",
+      page_subtitle: "Tìm phòng hoàn hảo cho kỳ nghỉ của bạn",
+      filter_title: "Bộ Lọc Tìm Kiếm",
+      booking_button: "Đặt Ngay",
+      background_color: "#FFFFFF",
+      surface_color: "#F8F9FA",
+      text_color: "#1A1A1A",
+      primary_action_color: "#2563EB",
+      secondary_action_color: "#3B82F6",
+      font_family: "Inter",
+      font_size: 16
+    };
+
+    let config = { ...defaultConfig };
+
+    // Room Data
+    const roomsData = [
+      {
+        id: 1,
+        name: "Phòng Standard Giường Đôi",
+        type: "standard",
+        price: 500000,
+        rating: 4.5,
+        icon: "🛏️",
+        badge: "Phổ Biến",
+        description: "Phòng tiêu chuẩn với đầy đủ tiện nghi cơ bản, phù hợp cho 2 người",
+        features: ["2 Khách", "25m²", "WiFi", "Bữa Sáng"],
+        amenities: ["wifi", "breakfast"]
+      },
+      {
+        id: 2,
+        name: "Phòng Deluxe Hướng Biển",
+        type: "deluxe",
+        price: 1200000,
+        rating: 4.8,
+        icon: "🌊",
+        badge: "View Đẹp",
+        description: "Phòng cao cấp với view biển tuyệt đẹp và ban công riêng",
+        features: ["2 Khách", "35m²", "Ban Công", "Minibar"],
+        amenities: ["wifi", "breakfast", "pool"]
+      },
+      {
+        id: 3,
+        name: "Suite Gia Đình",
+        type: "suite",
+        price: 2000000,
+        rating: 4.9,
+        icon: "👨‍👩‍👧‍👦",
+        badge: "Gia Đình",
+        description: "Suite rộng rãi với 2 phòng ngủ, phù hợp cho gia đình 4-6 người",
+        features: ["6 Khách", "60m²", "2 Phòng Ngủ", "Bếp Nhỏ"],
+        amenities: ["wifi", "breakfast", "pool", "gym"]
+      },
+      {
+        id: 4,
+        name: "Penthouse Sang Trọng",
+        type: "penthouse",
+        price: 5000000,
+        rating: 5.0,
+        icon: "👑",
+        badge: "VIP",
+        description: "Penthouse đẳng cấp với view 360 độ và dịch vụ butler riêng",
+        features: ["8 Khách", "120m²", "Jacuzzi", "Butler"],
+        amenities: ["wifi", "breakfast", "pool", "gym", "spa"]
+      },
+      {
+        id: 5,
+        name: "Phòng Standard Giường Đơn",
+        type: "standard",
+        price: 400000,
+        rating: 4.3,
+        icon: "🛏️",
+        badge: "Tiết Kiệm",
+        description: "Phòng đơn giản, sạch sẽ, phù hợp cho khách du lịch một mình",
+        features: ["1 Khách", "20m²", "WiFi", "TV"],
+        amenities: ["wifi"]
+      },
+      {
+        id: 6,
+        name: "Phòng Deluxe Giường Đôi",
+        type: "deluxe",
+        price: 1000000,
+        rating: 4.7,
+        icon: "💎",
+        badge: "Cao Cấp",
+        description: "Phòng deluxe với nội thất sang trọng và không gian rộng rãi",
+        features: ["2 Khách", "40m²", "Bồn Tắm", "Smart TV"],
+        amenities: ["wifi", "breakfast", "pool", "gym"]
+      },
+      {
+        id: 7,
+        name: "Suite Honeymoon",
+        type: "suite",
+        price: 2500000,
+        rating: 5.0,
+        icon: "💑",
+        badge: "Lãng Mạn",
+        description: "Suite lãng mạn dành cho các cặp đôi với trang trí đặc biệt",
+        features: ["2 Khách", "50m²", "Jacuzzi", "Champagne"],
+        amenities: ["wifi", "breakfast", "pool", "spa"]
+      },
+      {
+        id: 8,
+        name: "Phòng Business Deluxe",
+        type: "deluxe",
+        price: 1500000,
+        rating: 4.6,
+        icon: "💼",
+        badge: "Business",
+        description: "Phòng dành cho doanh nhân với bàn làm việc và thiết bị hiện đại",
+        features: ["2 Khách", "35m²", "Bàn Làm Việc", "Máy In"],
+        amenities: ["wifi", "breakfast", "gym"]
+      }
+    ];
+
+    let filteredRooms = [...roomsData];
+    let selectedRoom = null;
+
+    // Theme Toggle
+    const themeToggle = document.getElementById('theme-toggle');
+    const themeIcon = document.getElementById('theme-icon');
+    let isDarkMode = false;
+
+    themeToggle.addEventListener('click', () => {
+      isDarkMode = !isDarkMode;
+      document.body.classList.toggle('dark-mode');
+      themeIcon.textContent = isDarkMode ? '☀️' : '🌙';
+    });
+
+    // Price Range
+    const priceRange = document.getElementById('price-range');
+    const maxPriceDisplay = document.getElementById('max-price');
+
+    priceRange.addEventListener('input', (e) => {
+      const value = parseInt(e.target.value);
+      maxPriceDisplay.textContent = value.toLocaleString('vi-VN') + 'đ';
+      applyFilters();
+    });
+
+    // Filter Checkboxes
+    const filterCheckboxes = document.querySelectorAll('.filter-checkbox');
+    filterCheckboxes.forEach(checkbox => {
+      checkbox.addEventListener('change', applyFilters);
+    });
+
+    // Sort Select
+    const sortSelect = document.getElementById('sort-select');
+    sortSelect.addEventListener('change', () => {
+      sortRooms(sortSelect.value);
+      renderRooms();
+    });
+
+    // Reset Filters
+    document.getElementById('reset-filters').addEventListener('click', () => {
+      filterCheckboxes.forEach(cb => cb.checked = false);
+      priceRange.value = 5000000;
+      maxPriceDisplay.textContent = '5,000,000đ';
+      sortSelect.value = 'recommended';
+      applyFilters();
+    });
+
+    // Apply Filters
+    function applyFilters() {
+      const maxPrice = parseInt(priceRange.value);
+      const selectedTypes = Array.from(document.querySelectorAll('.filter-checkbox[data-filter="type"]:checked')).map(cb => cb.value);
+      const selectedAmenities = Array.from(document.querySelectorAll('.filter-checkbox[data-filter="amenity"]:checked')).map(cb => cb.value);
+      const selectedRatings = Array.from(document.querySelectorAll('.filter-checkbox[data-filter="rating"]:checked')).map(cb => parseFloat(cb.value));
+
+      filteredRooms = roomsData.filter(room => {
+        const priceMatch = room.price <= maxPrice;
+        const typeMatch = selectedTypes.length === 0 || selectedTypes.includes(room.type);
+        const amenityMatch = selectedAmenities.length === 0 || selectedAmenities.every(amenity => room.amenities.includes(amenity));
+        const ratingMatch = selectedRatings.length === 0 || selectedRatings.some(rating => room.rating >= rating);
+
+        return priceMatch && typeMatch && amenityMatch && ratingMatch;
+      });
+
+      sortRooms(sortSelect.value);
+      renderRooms();
+    }
+
+    // Sort Rooms
+    function sortRooms(sortType) {
+      switch(sortType) {
+        case 'price-low':
+          filteredRooms.sort((a, b) => a.price - b.price);
+          break;
+        case 'price-high':
+          filteredRooms.sort((a, b) => b.price - a.price);
+          break;
+        case 'rating':
+          filteredRooms.sort((a, b) => b.rating - a.rating);
+          break;
+        default:
+          filteredRooms = [...roomsData].filter(room => filteredRooms.some(fr => fr.id === room.id));
+      }
+    }
+
+    // Render Rooms
+    function renderRooms() {
+      const roomsGrid = document.getElementById('rooms-grid');
+      const resultsCount = document.getElementById('results-count');
+
+      resultsCount.textContent = `Tìm thấy ${filteredRooms.length} phòng`;
+
+      if (filteredRooms.length === 0) {
+        roomsGrid.innerHTML = '<p style="text-align: center; padding: 2rem; opacity: 0.7;">Không tìm thấy phòng phù hợp. Vui lòng thử lại với bộ lọc khác.</p>';
+        return;
+      }
+
+      roomsGrid.innerHTML = filteredRooms.map(room => `
+        <div class="room-card" data-room-id="${room.id}">
+          <div class="room-image">
+            ${room.icon}
+            <div class="room-badge">${room.badge}</div>
+          </div>
+          <div class="room-details">
+            <div class="room-header">
+              <h3>${room.name}</h3>
+              <div class="room-rating">
+                <span class="stars">${'⭐'.repeat(Math.floor(room.rating))}</span>
+                <span>${room.rating}/5.0</span>
+              </div>
+            </div>
+            <div class="room-features">
+              ${room.features.map(feature => `<div class="feature">✓ ${feature}</div>`).join('')}
+            </div>
+            <p class="room-description">${room.description}</p>
+            <div class="room-footer">
+              <div class="room-price">
+                <div class="price-amount">${room.price.toLocaleString('vi-VN')}đ</div>
+                <div class="price-label">/ đêm</div>
+              </div>
+              <button class="book-button" data-room-id="${room.id}">${config.booking_button || defaultConfig.booking_button}</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      // Add click handlers to book buttons
+      document.querySelectorAll('.book-button').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const roomId = parseInt(btn.dataset.roomId);
+          openBookingModal(roomId);
+        });
+      });
+    }
+
+    // Booking Modal
+    const modal = document.getElementById('booking-modal');
+    const closeModalBtn = document.getElementById('close-modal');
+    const bookingForm = document.getElementById('booking-form');
+    const successMessage = document.getElementById('success-message');
+
+    function openBookingModal(roomId) {
+      selectedRoom = roomsData.find(room => room.id === roomId);
+      modal.classList.add('active');
+      successMessage.classList.remove('active');
+      bookingForm.reset();
+
+      // Set minimum dates
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('checkin-date').min = today;
+      document.getElementById('checkout-date').min = today;
+    }
+
+    closeModalBtn.addEventListener('click', () => {
+      modal.classList.remove('active');
+    });
+
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) {
+        modal.classList.remove('active');
+      }
+    });
+
+    bookingForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      const formData = {
+        room: selectedRoom.name,
+        name: document.getElementById('guest-name').value,
+        email: document.getElementById('guest-email').value,
+        phone: document.getElementById('guest-phone').value,
+        checkin: document.getElementById('checkin-date').value,
+        checkout: document.getElementById('checkout-date').value,
+        guests: document.getElementById('guest-count').value,
+        requests: document.getElementById('special-requests').value
+      };
+
+      successMessage.classList.add('active');
+      bookingForm.reset();
+
+      setTimeout(() => {
+        modal.classList.remove('active');
+        successMessage.classList.remove('active');
+      }, 3000);
+    });
+
+    // Update checkout date minimum when checkin changes
+    document.getElementById('checkin-date').addEventListener('change', (e) => {
+      const checkinDate = new Date(e.target.value);
+      checkinDate.setDate(checkinDate.getDate() + 1);
+      document.getElementById('checkout-date').min = checkinDate.toISOString().split('T')[0];
+    });
+
+    async function onConfigChange(newConfig) {
+      config = { ...config, ...newConfig };
+
+      const customFont = config.font_family || defaultConfig.font_family;
+      const baseFontStack = '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      const baseSize = config.font_size || defaultConfig.font_size;
+
+      document.body.style.fontFamily = `${customFont}, ${baseFontStack}`;
+
+      document.getElementById('page-title').textContent = config.page_title || defaultConfig.page_title;
+      document.getElementById('page-subtitle').textContent = config.page_subtitle || defaultConfig.page_subtitle;
+      document.getElementById('filter-title').textContent = config.filter_title || defaultConfig.filter_title;
+
+      document.documentElement.style.setProperty('--bg-primary', config.background_color || defaultConfig.background_color);
+      document.documentElement.style.setProperty('--bg-secondary', config.surface_color || defaultConfig.surface_color);
+      document.documentElement.style.setProperty('--text-primary', config.text_color || defaultConfig.text_color);
+      document.documentElement.style.setProperty('--accent-primary', config.primary_action_color || defaultConfig.primary_action_color);
+      document.documentElement.style.setProperty('--accent-secondary', config.secondary_action_color || defaultConfig.secondary_action_color);
+
+      document.querySelector('.hero-section h1').style.fontSize = `${baseSize * 2.5}px`;
+      document.querySelector('.hero-section p').style.fontSize = `${baseSize * 1.1}px`;
+      document.querySelectorAll('.room-header h3').forEach(el => el.style.fontSize = `${baseSize * 1.5}px`);
+      document.querySelectorAll('.room-description').forEach(el => el.style.fontSize = `${baseSize * 0.95}px`);
+
+      renderRooms();
+    }
+
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange,
+        mapToCapabilities: (config) => ({
+          recolorables: [
+            {
+              get: () => config.background_color || defaultConfig.background_color,
+              set: (value) => {
+                config.background_color = value;
+                window.elementSdk.setConfig({ background_color: value });
+              }
+            },
+            {
+              get: () => config.surface_color || defaultConfig.surface_color,
+              set: (value) => {
+                config.surface_color = value;
+                window.elementSdk.setConfig({ surface_color: value });
+              }
+            },
+            {
+              get: () => config.text_color || defaultConfig.text_color,
+              set: (value) => {
+                config.text_color = value;
+                window.elementSdk.setConfig({ text_color: value });
+              }
+            },
+            {
+              get: () => config.primary_action_color || defaultConfig.primary_action_color,
+              set: (value) => {
+                config.primary_action_color = value;
+                window.elementSdk.setConfig({ primary_action_color: value });
+              }
+            },
+            {
+              get: () => config.secondary_action_color || defaultConfig.secondary_action_color,
+              set: (value) => {
+                config.secondary_action_color = value;
+                window.elementSdk.setConfig({ secondary_action_color: value });
+              }
+            }
+          ],
+          borderables: [],
+          fontEditable: {
+            get: () => config.font_family || defaultConfig.font_family,
+            set: (value) => {
+              config.font_family = value;
+              window.elementSdk.setConfig({ font_family: value });
+            }
+          },
+          fontSizeable: {
+            get: () => config.font_size || defaultConfig.font_size,
+            set: (value) => {
+              config.font_size = value;
+              window.elementSdk.setConfig({ font_size: value });
+            }
+          }
+        }),
+        mapToEditPanelValues: (config) => new Map([
+          ["page_title", config.page_title || defaultConfig.page_title],
+          ["page_subtitle", config.page_subtitle || defaultConfig.page_subtitle],
+          ["filter_title", config.filter_title || defaultConfig.filter_title],
+          ["booking_button", config.booking_button || defaultConfig.booking_button]
+        ])
+      });
+    }
+
+    // Initial render
+    renderRooms();
+</script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'99c3dacc41d79c39',t:'MTc2Mjc1OTkzMy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+    <aside th:fragment="sidebar(title, active)" style="position:fixed; top:0; left:0; height:100vh; width:240px; background:#0d6efd; color:#fff; display:flex; flex-direction:column;">
+        <div style="padding:1rem 1.25rem; border-bottom:1px solid rgba(255,255,255,.2); display:flex; align-items:center; gap:.5rem; font-weight:600;">
+            <i class="bi bi-building" style="font-size:1.25rem"></i>
+            <span th:text="${title} != null ? ${title} : 'Quản Trị'">Quản Trị</span>
+        </div>
+        <nav style="flex:1; overflow:auto; padding:.75rem">
+            <a th:href="@{/admin}" th:classappend="${active}=='dashboard' ? ' active' : ''" style="display:flex; align-items:center; gap:.5rem; padding:.5rem .75rem; color:#fff; text-decoration:none; border-radius:.5rem;">
+                <i class="bi bi-speedometer2"></i><span>Bảng điều khiển</span>
+            </a>
+            <a th:href="@{/admin/rooms}" th:classappend="${active}=='rooms' ? ' active' : ''" style="display:flex; align-items:center; gap:.5rem; padding:.5rem .75rem; color:#fff; text-decoration:none; border-radius:.5rem;">
+                <i class="bi bi-door-open"></i><span>Phòng</span>
+            </a>
+            <a th:href="@{/admin/reservations}" th:classappend="${active}=='reservations' ? ' active' : ''" style="display:flex; align-items:center; gap:.5rem; padding:.5rem .75rem; color:#fff; text-decoration:none; border-radius:.5rem;">
+                <i class="bi bi-calendar-check"></i><span>Đặt phòng</span>
+            </a>
+            <a th:href="@{/admin/services}" th:classappend="${active}=='services' ? ' active' : ''" style="display:flex; align-items:center; gap:.5rem; padding:.5rem .75rem; color:#fff; text-decoration:none; border-radius:.5rem;">
+                <i class="bi bi-gear"></i><span>Dịch vụ</span>
+            </a>
+        </nav>
+        <style>
+            aside .active{background: rgba(255,255,255,.15)}
+            aside a:hover{background: rgba(255,255,255,.1)}
+        </style>
+    </aside>
+</body>
+</html>

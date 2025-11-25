@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Danh Sách Phòng</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        .admin-content { margin-left: 240px; }
+        @media (max-width: 991.98px){ .admin-content { margin-left: 0; } }
+    </style>
+</head>
+<body>
+    <div th:replace="admin/fragments/sidebar :: sidebar('Quản Trị', 'rooms')"></div>
+
+    <div class="container mt-4 admin-content">
+        <!-- Hiển thị thông báo thành công -->
+        <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+            <strong>Thành công!</strong> <span th:text="${success}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <!-- Hiển thị thông báo lỗi -->
+        <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <strong>Lỗi!</strong> <span th:text="${error}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <h2>Danh Sách Phòng</h2>
+
+        <!-- Form tìm kiếm và lọc -->
+        <div class="row mb-3">
+            <div class="col-md-4">
+                <form method="GET" class="d-flex">
+                    <input type="text" name="search" class="form-control me-2"
+                           th:value="${search}" placeholder="Tìm kiếm phòng...">
+                    <button type="submit" class="btn btn-outline-primary">Tìm</button>
+                </form>
+            </div>
+            <div class="col-md-4">
+                <form method="GET">
+                    <select name="roomTypeId" class="form-select" onchange="this.form.submit()">
+                        <option value="">Tất cả loại phòng</option>
+                        <option th:each="type : ${roomTypes}"
+                                th:value="${type.id}"
+                                th:text="${type.name}"
+                                th:selected="${roomTypeId == type.id}"></option>
+                    </select>
+                </form>
+            </div>
+            <div class="col-md-4">
+                <form method="GET">
+                    <select name="roomStatusId" class="form-select" onchange="this.form.submit()">
+                        <option value="">Tất cả trạng thái</option>
+                        <option th:each="status : ${roomStatuses}"
+                                th:value="${status.id}"
+                                th:text="${status.name}"
+                                th:selected="${roomStatusId == status.id}"></option>
+                    </select>
+                </form>
+            </div>
+        </div>
+
+        <a href="/admin/rooms/new" class="btn btn-success mb-3">Thêm Phòng Mới</a>
+        <a href="/admin/rooms" class="btn btn-secondary mb-3">Hiển thị tất cả</a>
+
+        <table class="table table-striped table-bordered">
+            <thead class="table-dark">
+                <tr>
+                    <th>Số Phòng</th>
+                    <th>Loại Phòng</th>
+                    <th>Trạng Thái</th>
+                    <th>Tầng</th>
+                    <th>Giá/Đêm</th>
+                    <th>Hành Động</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:if="${#lists.isEmpty(rooms)}">
+                    <td colspan="6" class="text-center text-muted py-4">
+                        <i class="bi bi-inbox"></i> Không tìm thấy phòng nào
+                    </td>
+                </tr>
+                <tr th:each="room : ${rooms}" th:if="${!#lists.isEmpty(rooms)}">
+                    <td th:text="${room.roomNumber}"></td>
+                    <td th:text="${room.roomType != null ? room.roomType.name : 'N/A'}"></td>
+                    <td>
+                        <span th:if="${room.roomStatus != null}" 
+                              th:class="${'badge ' + (room.roomStatus.name == 'AVAILABLE' ? 'bg-success' : 
+                                                     (room.roomStatus.name == 'OCCUPIED' ? 'bg-danger' : 
+                                                     (room.roomStatus.name == 'MAINTENANCE' ? 'bg-warning' : 
+                                                     (room.roomStatus.name == 'RESERVED' ? 'bg-info' : 'bg-secondary'))))}"
+                              th:text="${room.roomStatus.name}"></span>
+                        <span th:if="${room.roomStatus == null}" class="badge bg-secondary" th:text="'N/A'"></span>
+                    </td>
+                    <td th:text="${room.floor != null ? room.floor : 'N/A'}"></td>
+                    <td th:text="${room.roomType != null ? (#numbers.formatDecimal(room.roomType.pricePerNight, 0, 'COMMA', 0, 'POINT') + ' VNĐ') : 'N/A'}"></td>
+                    <td>
+                        <div class="btn-group" role="group">
+                            <a th:href="@{/admin/rooms/detail/{id}(id=${room.id})}" 
+                               class="btn btn-info btn-sm" title="Xem chi tiết">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                            <a th:href="@{/admin/rooms/edit/{id}(id=${room.id})}" 
+                               class="btn btn-warning btn-sm" title="Sửa">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <button type="button" class="btn btn-danger btn-sm" 
+                                    data-bs-toggle="modal"
+                                    th:data-bs-target="'#deleteModal' + ${room.id}" 
+                                    title="Xóa">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Modal xác nhận xóa cho từng phòng -->
+    <div th:each="room : ${rooms}" class="modal fade" th:id="'deleteModal' + ${room.id}" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Xác nhận xóa</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Bạn có chắc muốn xóa phòng <strong th:text="${room.roomNumber}"></strong>?</p>
+                    <p class="text-danger">Hành động này không thể hoàn tác!</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <a th:href="@{/admin/rooms/delete/{id}(id=${room.id})}" class="btn btn-danger">Xóa</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
